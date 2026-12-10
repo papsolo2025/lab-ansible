@@ -64,3 +64,22 @@
       net.ipv4.conf.all.send_redirects: 0
       net.ipv4.conf.all.log_martians: 1
       net.ipv4.tcp_syncookies: 1
+
+# The unattended-upgrades service only finishes upgrades at shutdown.
+# The apt timers are what actually run them, so turn those off too.
+- name: Turn off APT periodic updates and upgrades
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "0";
+      APT::Periodic::Unattended-Upgrade "0";
+
+- name: Disable the apt daily timers
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop:
+    - apt-daily.timer
+    - apt-daily-upgrade.timer

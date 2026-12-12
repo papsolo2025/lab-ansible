@@ -15,6 +15,7 @@
       ansible.builtin.command: df --output=pcent /
       register: disk
       changed_when: false
+      check_mode: false
 
     - name: Stop if the disk is more than 90% full
       ansible.builtin.assert:
